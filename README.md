@@ -68,6 +68,9 @@ The `mcp/server.py` server exposes four tools over stdio MCP (no extra pip deps)
 **Claude Code** — install the skill and register the server:
 
 ```bash
+find ~/.npm-global ~/.local /usr/local /opt/homebrew -name "claude" 2>/dev/null
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
 cp -R skills/linkedin-feed ~/.claude/skills/
 claude mcp add linkedin-feed -- python3 /absolute/path/to/10XSkills/skills/linkedin-feed/mcp/server.py
 ```
