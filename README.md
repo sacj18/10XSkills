@@ -96,6 +96,20 @@ Copy `skills/<name>/` into wherever your agent loads skills/prompts from, and po
 `scripts/linkedin_feed.py --help` for the CLI. Any MCP client can use `mcp/server.py`
 with the same stdio config as above.
 
+## Cost & plan requirements
+
+**No paid plan is needed to test the skill.** The scraper is local Python + AppleScript —
+the only parts that need an AI model are the optional vision review and the run summary,
+and even those can run on a free local model.
+
+| Path | Paid plan needed? | Notes |
+|---|---|---|
+| Terminal (no AI at all) | ❌ Free | Run `open_feed_tab.scpt` + `linkedin_feed.py` directly from the command line. |
+| Pi + Qwen4 local (Ollama) | ❌ Free | Fully local — no API keys or subscriptions. |
+| Claude Desktop (MCP) | ❌ Generally free | Local stdio MCP servers were made available on all plans, incl. free; re-check at install time as Anthropic shifts connector features around. |
+| Claude Code (MCP + skill) | ✅ Yes | Needs a paid plan (Pro/Max) or API credits — not included with free claude.ai. |
+| ChatGPT (any plan) | ❌ Pointless | Cloud chat can't execute local AppleScript/Python — no plan helps; `SKILL.md` is reference-only there. |
+
 ## Cadence & safety
 
 - Run on demand (~every 2 hours). Each run appends to `{out-dir}/LinkedIn_Feed_Tracker.xlsx`.
