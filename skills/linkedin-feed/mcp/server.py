@@ -50,6 +50,7 @@ TOOLS = [
                 "window_id": {"type": "integer", "description": "Chrome window id from open_feed_tab."},
                 "out_dir": {"type": "string", "description": "Output directory (default: /tmp/li_feed)."},
                 "max_scrolls": {"type": "integer", "description": "Scroll budget (default: 120)."},
+                "max_posts": {"type": "integer", "description": "Hard post cap per run (default: 100)."},
                 "no_comments": {"type": "boolean", "description": "Skip the comment pass (faster)."},
                 "xlsx_only": {"type": "boolean", "description": "Rebuild Excel + manifest from existing posts.json."},
             },
@@ -112,6 +113,8 @@ def tool_start_feed_run(args):
     cmd = [sys.executable, SCRAPER, "--window-id", str(args["window_id"]), "--out-dir", out_dir]
     if args.get("max_scrolls"):
         cmd += ["--max-scrolls", str(args["max_scrolls"])]
+    if args.get("max_posts"):
+        cmd += ["--max-posts", str(args["max_posts"])]
     if args.get("no_comments"):
         cmd.append("--no-comments")
     if args.get("xlsx_only"):

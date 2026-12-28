@@ -28,9 +28,9 @@ python3 scripts/linkedin_feed.py \
 
 # Options
 #   --max-scrolls 120     scroll budget per phase A
+#   --max-posts 100       hard post cap per run (default 100)
 #   --no-comments         skip comment expansion (faster)
 #   --xlsx-only           rebuild Excel + manifest from existing posts.json
-#   (post cap is a hardcoded 100-post constructor default, not a CLI flag)
 ```
 
 Cadence: run every 2 hours on demand. Each run appends to `{out-dir}/LinkedIn_Feed_Tracker.xlsx` (one row per post, keyed by Run Date). Reuse the same window id while it lives; if Chrome restarts, window ids change — re-run `open_feed_tab.scpt` and pass the new id.

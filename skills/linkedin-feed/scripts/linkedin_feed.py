@@ -438,11 +438,12 @@ def main():
     ap.add_argument("--xlsx", default=None, help="daily tracker xlsx (default {out-dir}/LinkedIn_Feed_Tracker.xlsx)")
     ap.add_argument("--no-comments", action="store_true")
     ap.add_argument("--max-scrolls", type=int, default=120)
+    ap.add_argument("--max-posts", type=int, default=100, help="hard post cap per run (default 100)")
     ap.add_argument("--xlsx-only", action="store_true")
     a = ap.parse_args()
 
     xlsx = a.xlsx or os.path.join(a.out_dir, "LinkedIn_Feed_Tracker.xlsx")
-    s = FeedScraper(a.window_id, a.out_dir, xlsx, comments=not a.no_comments, max_scrolls=a.max_scrolls)
+    s = FeedScraper(a.window_id, a.out_dir, xlsx, comments=not a.no_comments, max_scrolls=a.max_scrolls, max_posts=a.max_posts)
 
     if a.xlsx_only:
         posts = s.load(s.p_posts)
