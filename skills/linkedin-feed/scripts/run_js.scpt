@@ -4,6 +4,9 @@ on run argv
   set js to read POSIX file jsFile as «class utf8»
   tell application "Google Chrome"
     set w to first window whose id is wid
-    return execute last tab of w javascript js
+    repeat with t in tabs of w
+      if (URL of t) starts with "https://www.linkedin.com/feed" then return execute t javascript js
+    end repeat
+    error "no LinkedIn feed tab in this window"
   end tell
 end run

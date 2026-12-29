@@ -3,6 +3,8 @@
 A portable collection of agent skills I use daily, shared so others can import them into
 their own agent (Claude, ChatGPT, Qwen4/local, Pi, or any MCP client).
 
+Sample run in Claude Desktop - https://claude.ai/share/0ee13b00-428a-4047-996a-5d7e6f2bd0a0
+
 ## Repo structure
 
 ```
@@ -52,18 +54,48 @@ The `mcp/server.py` server exposes four tools over stdio MCP (no extra pip deps)
 | `get_run_status` | Posts collected so far, running?, log tail |
 | `get_run_summary` | Run summary JSON + vision manifest |
 
-**Claude Desktop** — add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
+**Claude Desktop**
+
+1. Find your Python's full path with `which python3`. If you use a virtual environment, use its `.venv/bin/python` instead.
+2. Check that `openpyxl` is installed for that same Python:
+
+   ```bash
+   /full/path/to/python3 -m pip show openpyxl
+   ```
+
+   If it isn't found, run `/full/path/to/python3 -m pip install openpyxl`. If pip reports `externally-managed-environment`, create a virtual environment and use its Python from here on:
+
+   ```bash
+   cd /absolute/path/to/10XSkills/skills/linkedin-feed
+   python3 -m venv .venv
+   .venv/bin/python -m pip install openpyxl
+   ```
+
+3. Test the server:
+
+   ```bash
+   /full/path/to/python3 /absolute/path/to/10XSkills/skills/linkedin-feed/mcp/server.py
+   ```
+
+   If it waits with no error, press `Ctrl+C`.
+4. In Claude Desktop, open **Settings → Desktop app → Manage** (next to Extensions), scroll to **Local MCP servers** and click **Edit config**. On some managed devices this is under **Settings → Developer**. On macOS the file is `~/Library/Application Support/Claude/claude_desktop_config.json`.
+5. Add the server, keeping any existing settings and servers:
 
 ```json
 {
   "mcpServers": {
     "linkedin-feed": {
-      "command": "python3",
+      "command": "/full/path/to/python3",
       "args": ["/absolute/path/to/10XSkills/skills/linkedin-feed/mcp/server.py"]
     }
   }
 }
 ```
+
+6. Quit Claude with **Cmd+Q** and reopen it.
+7. Check that `linkedin-feed` shows as running and is switched on under the chat's **+** menu.
+
+**Troubleshooting:** select the server under **Local MCP servers** to see its error and **View logs**. Common causes are a JSON typo, a wrong path, or `openpyxl` installed for a different Python.
 
 **Claude Code** — install the skill and register the server:
 

@@ -28,15 +28,21 @@ RUN_JS = os.path.join(SCRIPT_DIR, "run_js.scpt")
 COLLECT_JS = """(function(){
   function text(el){ return (el.textContent||'').replace(/\\s+/g,' ').trim(); }
   var posts = [], seen = {};
+  var diag = {url: location.href, controlMenus: 0, noContainer: 0,
+    commentButtons: document.querySelectorAll('button[aria-label="Comment"]').length};
   var ctrls = Array.prototype.slice.call(document.querySelectorAll('button[aria-label*="control menu" i]'));
+  diag.controlMenus = ctrls.length;
   ctrls.forEach(function(cm){
     var el = cm, cont = null;
-    for (var d=0; d<16 && el; d++){
-      if (el.querySelector && el.querySelector('button[aria-label="Comment"]') &&
+    for (var d=0; d<30 && el; d++){
+      // stop before a wrapper that spans several posts
+      if (el.querySelectorAll('button[aria-label*="control menu" i]').length > 1) break;
+      // keep climbing until the post element that carries the componentkey
+      if (el.getAttribute('componentkey') && el.querySelector('button[aria-label="Comment"]') &&
           (el.querySelector('a[href*="/in/"]')||el.querySelector('a[href*="/company/"]'))) { cont = el; break; }
       el = el.parentElement;
     }
-    if (!cont) return;
+    if (!cont) { diag.noContainer++; return; }
     var ck = cont.getAttribute('componentkey') || '';
     if (!ck || seen[ck]) return;
     seen[ck] = 1;
@@ -81,7 +87,7 @@ COLLECT_JS = """(function(){
       reactions:reactions, comments:comments, reposts:reposts});
   });
   var main = document.querySelector('main#workspace') || document.querySelector('main');
-  return JSON.stringify({posts:posts,
+  return JSON.stringify({posts:posts, diag:diag,
     scrollH: main?main.scrollHeight:0, clientH: main?main.clientHeight:0,
     scrollY: main?main.scrollTop:0, ready: document.readyState});
 })()"""
@@ -106,7 +112,7 @@ CLICK_COMMENTS_TMPL = """(function(){
   var ctrls = Array.prototype.slice.call(document.querySelectorAll('button[aria-label*="control menu" i]'));
   for (var i=0;i<ctrls.length;i++){
     var el=ctrls[i], cont=null;
-    for (var d=0; d<16 && el; d++){
+    for (var d=0; d<30 && el; d++){
       if (el.getAttribute && el.getAttribute('componentkey')===ck){ cont=el; break; }
       el=el.parentElement;
     }
@@ -136,7 +142,7 @@ POLL_COMMENTS_TMPL = """(function(){
   var ctrls = Array.prototype.slice.call(document.querySelectorAll('button[aria-label*="control menu" i]'));
   for (var i=0;i<ctrls.length;i++){
     var el=ctrls[i], cont=null;
-    for (var d=0; d<16 && el; d++){
+    for (var d=0; d<30 && el; d++){
       if (el.getAttribute && el.getAttribute('componentkey')===ck){ cont=el; break; }
       el=el.parentElement;
     }
@@ -256,6 +262,8 @@ class FeedScraper:
                         cur["body"] = p["body"]
             self.log("phase A: step %d: %d mounted (%d new, %d total) scrollH=%d" %
                      (step, len(got), new, len(posts), data.get("scrollH", 0)))
+            if not got:
+                self.log("phase A: diag %s" % json.dumps(data.get("diag", {})))
             if len(posts) >= self.max_posts:
                 self.log("phase A: reached %d-post cap, stopping" % self.max_posts)
                 break
