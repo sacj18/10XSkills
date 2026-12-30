@@ -94,6 +94,16 @@ Top Keywords, Followers, Connections, Other Public Links.
 carry `googleDone` so Google lookups also resume. `--xlsx-only` rebuilds the
 workbook with no browsing.
 
+## Append mode + redundancy (no duplicate profiles)
+
+- If `--xlsx` already exists, runs **append** to it: existing rows are kept,
+  new leads are added below, and profiles whose URL is already in the
+  **Profile Link** column are skipped at both the candidate-filter stage and
+  the row-write stage (logged as `redundancy: N already in ...`).
+- Point `--xlsx` at `~/Desktop/LinkedIn_D2C_Leads.xlsx` on every run so all
+  batches accumulate in one sheet; a fresh out-dir is safe — the workbook is
+  the source of truth for what has been scraped.
+
 ## How it works (LinkedIn DOM knowledge — probed Dec 2025)
 
 - People search: `search/results/people/?keywords=<kw>&network=["F"]`,

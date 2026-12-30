@@ -219,6 +219,19 @@ amp rt via year years month months week weeks day days ago post posts comment co
 people profile view see show full read""".split())
 
 
+def sheet_urls(xlsx):
+    """Profile-link column values of an existing leads workbook."""
+    if not os.path.exists(xlsx):
+        return set()
+    from openpyxl import load_workbook
+    ws = load_workbook(xlsx, read_only=True).active
+    urls = set()
+    for row in ws.iter_rows(min_row=2, min_col=2, max_col=2, values_only=True):
+        if row[0]:
+            urls.add(str(row[0]).strip().rstrip('/'))
+    return urls
+
+
 def days_ago(txt):
     txt = txt.strip().lower()
     if 'just now' in txt:
@@ -502,21 +515,32 @@ class D2CExplorer:
 
     # ---------- excel ----------
     def phase_xlsx(self, cands, profs, xlsx, max_posts):
-        from openpyxl import Workbook
+        from openpyxl import Workbook, load_workbook
         from openpyxl.styles import Font, Alignment
         from openpyxl.utils import get_column_letter
 
-        wb = Workbook()
-        ws = wb.active
-        ws.title = 'D2C Leads'
         headers = ['Name', 'Profile Link', 'Current Role', 'Location',
                    'Profile Background', 'Current Company',
                    'Current Company URL', 'Email', 'Last %d Posts' % max_posts,
                    'Post Links', 'Top Keywords', 'Followers', 'Connections',
                    'Other Public Links']
-        ws.append(headers)
-        for c in ws[1]:
-            c.font = Font(bold=True)
+        existing = set()
+        if os.path.exists(xlsx):
+            # append mode: keep existing rows, skip profiles already in the sheet
+            wb = load_workbook(xlsx)
+            ws = wb.active
+            for row in ws.iter_rows(min_row=2, min_col=2, max_col=2,
+                                    values_only=True):
+                if row[0]:
+                    existing.add(str(row[0]).strip().rstrip('/'))
+            self.log('append mode: %d rows already in %s' % (len(existing), xlsx))
+        else:
+            wb = Workbook()
+            ws = wb.active
+            ws.title = 'D2C Leads'
+            ws.append(headers)
+            for c in ws[1]:
+                c.font = Font(bold=True)
         link_font = Font(color='0563C1', underline='single')
         wrap = Alignment(wrap_text=True, vertical='top')
 
@@ -530,6 +554,8 @@ class D2CExplorer:
         for c in cands:
             p = profs.get(c['url'])
             if not p:
+                continue
+            if c['url'].rstrip('/') in existing:
                 continue
             # current company + role from top card / experience
             cur_co, cur_url = '', ''
@@ -666,6 +692,14 @@ def main():
             and c.get('degree') == '1st']
     s.save(s.p_cand, kept)
     s.log('filter: %d -> %d candidates (1st degree, D2C, US/EU)' % (before, len(kept)))
+    # redundancy: never re-scrape profiles already in the target workbook
+    already = sheet_urls(xlsx)
+    if already:
+        n0 = len(kept)
+        kept = [c for c in kept if c['url'].rstrip('/') not in already]
+        s.log('redundancy: %d already in %s — skipping (%d new)'
+              % (n0 - len(kept), xlsx, len(kept)))
+    s.save(s.p_cand, kept)
     cands = kept
 
     if a.discover_only:
