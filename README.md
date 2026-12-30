@@ -41,6 +41,23 @@ host agent (it reads `vision_manifest.json`).
 2. macOS Automation permission for your agent app to control Chrome.
 3. `python3` with `openpyxl` (`pip3 install openpyxl`).
 
+
+### linkedin-d2c-leads
+
+Finds **1st-degree** LinkedIn connections who lead e-commerce at **D2C/DTC brands**
+(US + Europe), scrapes profile background, last 10 posts + permalinks, email (only if
+publicly visible), follower/connection counts, top activity keywords, and public links
+via one slow Google search per person (opened in a new tab), and exports to Excel.
+Read-only, resumable, deliberately slow: 20–40 s between profiles and a **5-minute
+pause every 20 profiles**. See `skills/linkedin-d2c-leads/SKILL.md`.
+
+### brand-presence
+
+Takes a brand list (e.g. from a previous D2C leads run's Excel) and checks brand
+presence + distribution channels by running slow Google `site:` searches across
+amazon, ebay, target, walmart, etsy and a general presence query; exports one Excel
+row per brand. See `skills/brand-presence/SKILL.md`.
+
 ## Usage per agent
 
 ### Claude Desktop / Claude Code / Pi (qwen4 local) — as MCP tools
